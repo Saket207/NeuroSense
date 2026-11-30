@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react"
+
 import {
   FamilySetupRecord,
   LifeFactItem,
@@ -6,56 +7,78 @@ import {
   ElderProfileData,
   ConfoundersData,
 } from "../../types/familySetup"
+
 import {
   generateInitialSetup,
   loadFamilySetup,
   saveFamilySetup,
   validateLifeFactsForScreening,
 } from "../../services/familySetupStorage"
+
 import { getUIString } from "../../services/languageRegistry"
+
 import { DEMO_SCENARIOS } from "../../demo/scenarioRegistry"
 
 interface FamilySetupWizardProps {
   patientId: string
+
   elderName?: string
+
   onComplete: (setup: FamilySetupRecord) => void
+
   onCancel: () => void
 }
 
 const STEPS = [
   { id: 1, label: "Elder Profile", icon: "👤" },
+
   { id: 2, label: "Life Facts", icon: "📖" },
+
   { id: 3, label: "Daily Life (5 yrs)", icon: "📋" },
+
   { id: 4, label: "Health Checks", icon: "🩺" },
+
   { id: 5, label: "Consent & Review", icon: "✍️" },
 ]
 
 export default function FamilySetupWizard({
   patientId,
+
   elderName = "Elder",
+
   onComplete,
+
   onCancel,
 }: FamilySetupWizardProps) {
   const [currentStep, setCurrentStep] = useState(1)
+
   const [setup, setSetup] = useState<FamilySetupRecord>(() =>
     generateInitialSetup(patientId, elderName),
   )
+
   const [loading, setLoading] = useState(true)
+
   const [saving, setSaving] = useState(false)
+
   const [statusMsg, setStatusMsg] = useState("")
 
   // Quick Demo Autofill State
+
   const [demoScenarioChoice, setDemoScenarioChoice] = useState("lakshmi")
+
   const [isAutofillingDemo, setIsAutofillingDemo] = useState(false)
 
   const handleQuickAutofill = async () => {
     setIsAutofillingDemo(true)
+
     try {
       let data: any
+
       try {
         const res = await fetch(
           `/demo/scenarios/${demoScenarioChoice}/profile.json`,
         )
+
         if (res.ok) data = await res.json()
       } catch {}
 
@@ -63,30 +86,42 @@ export default function FamilySetupWizard({
         const fallbackRes = await fetch(
           `http://localhost:8001/demo/scenarios/${demoScenarioChoice}/profile.json`,
         )
+
         data = await fallbackRes.json()
       }
 
       // Rebase recent events
+
       const now = new Date()
-      data.lifeFacts = data.lifeFacts.map((fact: any) => {
-        if (fact.category === "recent_event" || fact.isRecentEvent) {
-          return {
-            ...fact,
-            eventDate: new Date(now.getTime() - 3 * 86400000)
-              .toISOString()
-              .slice(0, 10),
+
+      if (data && Array.isArray(data.lifeFacts)) {
+        data.lifeFacts = data.lifeFacts.map((fact: any) => {
+          if (fact.category === "recent_event" || fact.isRecentEvent) {
+            return {
+              ...fact,
+
+              eventDate: new Date(now.getTime() - 3 * 86400000)
+
+                .toISOString()
+
+                .slice(0, 10),
+            }
           }
-        }
-        return fact
-      })
+
+          return fact
+        })
+      }
 
       setSetup(data)
+
       await saveFamilySetup(data)
+
       setStatusMsg(
         `Loaded ${data.elderProfile.fullName} scenario. All 5 steps filled!`,
       )
     } catch (e) {
       console.warn("Could not autofill scenario:", e)
+
       setStatusMsg("Failed to load demo scenario.")
     } finally {
       setIsAutofillingDemo(false)
@@ -94,27 +129,60 @@ export default function FamilySetupWizard({
   }
 
   // Edit Fact Modal State
+
   const [editingFact, setEditingFact] = useState<LifeFactItem | null>(null)
+
   const [aliasInput, setAliasInput] = useState("")
 
   useEffect(() => {
     let isMounted = true
+
     async function load() {
       try {
         const existing = await loadFamilySetup(patientId)
+
         if (existing && isMounted) {
-          setSetup(existing)
+          const initial = generateInitialSetup(patientId, elderName)
+
+          setSetup({
+            ...initial,
+
+            ...existing,
+
+            elderProfile: {
+              ...initial.elderProfile,
+              ...(existing.elderProfile || {}),
+            },
+
+            confounders: {
+              ...initial.confounders,
+              ...(existing.confounders || {}),
+            },
+
+            lifeFacts: Array.isArray(existing.lifeFacts)
+              ? existing.lifeFacts
+              : initial.lifeFacts,
+
+            dailyLifeQuestionnaire: Array.isArray(
+              existing.dailyLifeQuestionnaire,
+            )
+              ? existing.dailyLifeQuestionnaire
+              : initial.dailyLifeQuestionnaire,
+          })
         }
       } catch (err) {
         console.warn(
           "Could not load existing family setup, using defaults",
+
           err,
         )
       } finally {
         if (isMounted) setLoading(false)
       }
     }
+
     load()
+
     return () => {
       isMounted = false
     }
@@ -122,9 +190,12 @@ export default function FamilySetupWizard({
 
   const handleSaveDraft = async () => {
     setSaving(true)
+
     try {
       await saveFamilySetup(setup)
+
       setStatusMsg("Draft saved successfully")
+
       setTimeout(() => setStatusMsg(""), 2500)
     } catch {
       setStatusMsg("Failed to save draft")
@@ -136,8 +207,10 @@ export default function FamilySetupWizard({
   const handleProfileChange = (field: keyof ElderProfileData, value: any) => {
     setSetup((prev) => ({
       ...prev,
+
       elderProfile: {
         ...prev.elderProfile,
+
         [field]: value,
       },
     }))
@@ -146,8 +219,10 @@ export default function FamilySetupWizard({
   const handleConfounderToggle = (field: keyof ConfoundersData) => {
     setSetup((prev) => ({
       ...prev,
+
       confounders: {
         ...prev.confounders,
+
         [field]: !prev.confounders[field],
       },
     }))
@@ -155,11 +230,14 @@ export default function FamilySetupWizard({
 
   const handleQuestionnaireChange = (
     itemId: string,
+
     field: "frequency" | "onset",
+
     val: any,
   ) => {
     setSetup((prev) => ({
       ...prev,
+
       dailyLifeQuestionnaire: prev.dailyLifeQuestionnaire.map((q) =>
         q.id === itemId ? { ...q, [field]: val } : q,
       ),
@@ -168,27 +246,35 @@ export default function FamilySetupWizard({
 
   const handleSaveEditedFact = () => {
     if (!editingFact) return
+
     const aliasesArray = aliasInput
+
       .split(",")
+
       .map((a) => a.trim())
+
       .filter((a) => a.length > 0)
 
     const updatedFact: LifeFactItem = {
       ...editingFact,
+
       acceptedAliases: aliasesArray,
     }
 
     setSetup((prev) => ({
       ...prev,
+
       lifeFacts: prev.lifeFacts.map((f) =>
         f.id === updatedFact.id ? updatedFact : f,
       ),
     }))
+
     setEditingFact(null)
+
     setAliasInput("")
   }
 
-  const validation = validateLifeFactsForScreening(setup.lifeFacts)
+  const validation = validateLifeFactsForScreening(setup?.lifeFacts || [])
 
   if (loading) {
     return (
@@ -374,6 +460,7 @@ export default function FamilySetupWizard({
                   onChange={(e) =>
                     handleProfileChange(
                       "preferredTestingLanguage",
+
                       e.target.value,
                     )
                   }
@@ -395,6 +482,7 @@ export default function FamilySetupWizard({
                   onChange={(e) =>
                     handleProfileChange(
                       "schoolingYears",
+
                       parseInt(e.target.value) || 0,
                     )
                   }
@@ -432,6 +520,7 @@ export default function FamilySetupWizard({
                   onChange={(e) =>
                     handleProfileChange(
                       "informantMeetingFrequency",
+
                       e.target.value,
                     )
                   }
@@ -481,8 +570,9 @@ export default function FamilySetupWizard({
             )}
 
             <div className="space-y-3">
-              {setup.lifeFacts.map((fact) => {
+              {(setup?.lifeFacts || []).map((fact) => {
                 const isRecent = fact.category === "recent_event"
+
                 return (
                   <div
                     key={fact.id}
@@ -545,6 +635,7 @@ export default function FamilySetupWizard({
                           type="button"
                           onClick={() => {
                             setEditingFact(fact)
+
                             setAliasInput(fact.acceptedAliases.join(", "))
                           }}
                           className="px-2.5 py-1 text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-md"
@@ -574,7 +665,7 @@ export default function FamilySetupWizard({
             </div>
 
             <div className="space-y-3">
-              {setup.dailyLifeQuestionnaire.map((item, idx) => (
+              {(setup?.dailyLifeQuestionnaire || []).map((item, idx) => (
                 <div
                   key={item.id}
                   className={`p-3.5 rounded-xl border ${
@@ -604,7 +695,9 @@ export default function FamilySetupWizard({
                         onChange={(e) =>
                           handleQuestionnaireChange(
                             item.id,
+
                             "frequency",
+
                             e.target.value,
                           )
                         }
@@ -628,7 +721,9 @@ export default function FamilySetupWizard({
                         onChange={(e) =>
                           handleQuestionnaireChange(
                             item.id,
+
                             "onset",
+
                             e.target.value,
                           )
                         }
@@ -668,39 +763,56 @@ export default function FamilySetupWizard({
               {[
                 {
                   key: "hearingDifficulty",
+
                   label: "Hearing difficulty or uncorrected hearing loss",
                 },
+
                 {
                   key: "hasHearingAid",
+
                   label: "Uses a hearing aid (ensure it is worn and turned on)",
                 },
+
                 {
                   key: "visionDifficulty",
+
                   label: "Significant vision difficulty",
                 },
+
                 {
                   key: "poorSleepRecently",
+
                   label: "Poor sleep or insomnia in the last 48 hours",
                 },
+
                 {
                   key: "recentBereavement",
+
                   label: "Recent bereavement or severe emotional grief",
                 },
+
                 {
                   key: "recentIllnessOrHospitalStay",
+
                   label: "Acute illness, fever, or recent hospital discharge",
                 },
+
                 {
                   key: "sedatingMedicines",
+
                   label:
                     "Taking sedating medications (sleeping pills, antihistamines)",
                 },
+
                 {
                   key: "todayStateTired",
+
                   label: "Elder feels very tired or fatigued today",
                 },
+
                 {
                   key: "todayStateUnwellOrAnxious",
+
                   label:
                     "Elder feels anxious, uneasy, or reluctant to be tested",
                 },
@@ -708,6 +820,7 @@ export default function FamilySetupWizard({
                 const checked = Boolean(
                   setup.confounders[(key as keyof ConfoundersData)],
                 )
+
                 return (
                   <label
                     key={key}
@@ -795,8 +908,10 @@ export default function FamilySetupWizard({
                   onChange={(e) =>
                     setSetup((prev) => ({
                       ...prev,
+
                       consent: {
                         ...prev.consent,
+
                         informantConsentGiven: e.target.checked,
                       },
                     }))
@@ -817,8 +932,10 @@ export default function FamilySetupWizard({
                   onChange={(e) =>
                     setSetup((prev) => ({
                       ...prev,
+
                       consent: {
                         ...prev.consent,
+
                         elderSpokenAssentGiven: e.target.checked,
                       },
                     }))
@@ -872,6 +989,7 @@ export default function FamilySetupWizard({
               type="button"
               onClick={async () => {
                 await saveFamilySetup(setup)
+
                 onComplete(setup)
               }}
               disabled={
@@ -921,9 +1039,12 @@ export default function FamilySetupWizard({
                   onChange={(e) =>
                     setEditingFact({
                       ...editingFact,
+
                       questionText: e.target.value,
+
                       defaultPrompt: {
                         ...editingFact.defaultPrompt,
+
                         [setup.elderProfile.preferredTestingLanguage]:
                           e.target.value,
                       },
@@ -943,6 +1064,7 @@ export default function FamilySetupWizard({
                   onChange={(e) =>
                     setEditingFact({
                       ...editingFact,
+
                       verifiedAnswer: e.target.value,
                     })
                   }
@@ -989,7 +1111,9 @@ export default function FamilySetupWizard({
                     value={editingFact.distractors?.[0] || ""}
                     onChange={(e) => {
                       const d0 = e.target.value
+
                       const d1 = editingFact.distractors?.[1] || ""
+
                       setEditingFact({ ...editingFact, distractors: [d0, d1] })
                     }}
                     className="w-full p-2 border rounded-md"
@@ -1005,7 +1129,9 @@ export default function FamilySetupWizard({
                     value={editingFact.distractors?.[1] || ""}
                     onChange={(e) => {
                       const d0 = editingFact.distractors?.[0] || ""
+
                       const d1 = e.target.value
+
                       setEditingFact({ ...editingFact, distractors: [d0, d1] })
                     }}
                     className="w-full p-2 border rounded-md"
@@ -1025,6 +1151,7 @@ export default function FamilySetupWizard({
                     onChange={(e) =>
                       setEditingFact({
                         ...editingFact,
+
                         eventDate: e.target.value,
                       })
                     }
@@ -1041,6 +1168,7 @@ export default function FamilySetupWizard({
                     onChange={(e) =>
                       setEditingFact({
                         ...editingFact,
+
                         isSensitive: e.target.checked,
                       })
                     }

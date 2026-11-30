@@ -10,9 +10,39 @@ interface CharacterRevealProps {
 }
 
 /**
- * Character-by-character headline reveal matching NexGo's signature motion.
- * When entering the viewport, each character transitions from opacity 0.05 to 1.
- * Fully screen-reader accessible via aria-label with aria-hidden on animated spans.
+ * Safely segments Latin/standard text into grapheme clusters to prevent
+ * tearing multi-byte characters or emoji.
+ */
+function getGraphemes(str: string): string[] {
+  if (
+    typeof Intl !== "undefined" &&
+    typeof (Intl as any).Segmenter === "function"
+  ) {
+    try {
+      const segmenter = new (Intl as any).Segmenter(undefined, {
+        granularity: "grapheme",
+      })
+      return Array.from(segmenter.segment(str), (s: any) => s.segment)
+    } catch {
+      // Fallback below
+    }
+  }
+  return Array.from(str)
+}
+
+/**
+ * Headline reveal matching NexGo's signature motion.
+ *
+ * NOTE FOR INDIC SCRIPTS (Devanagari/Hindi, Kannada, Telugu, Tamil, etc.):
+ * In Brahmic/Indic scripts, consonants and combining vowel signs (matras/viramas)
+ * form complex grapheme clusters and ligatures (aksharas). If characters are split into
+ * individual <span> elements with display: inline-block, the browser layout engine isolates
+ * each combining mark without its base consonant, which causes the font engine to render
+ * broken dotted placeholder circles (◌).
+ *
+ * For any text containing Indic Unicode characters (\u0900 - \u0DFF), we animate word-by-word
+ * instead of splitting characters. This guarantees that all ligatures, conjuncts, and vowel
+ * signs remain 100% unified, elegant, and free of dotted circles.
  */
 export default function CharacterReveal({
   text,
@@ -58,7 +88,10 @@ export default function CharacterReveal({
     return () => observer.disconnect()
   }, [threshold, prefersReducedMotion])
 
-  // Split into words, then characters to maintain word-break behavior
+  // Detect Brahmic/Indic complex scripts (Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam, Sinhala)
+  const isComplexIndic = /[\u0900-\u0DFF]/.test(text)
+
+  // Split into words to maintain word-break behavior
   const words = text.split(" ")
   let globalCharIndex = 0
 
@@ -72,11 +105,40 @@ export default function CharacterReveal({
     >
       {prefersReducedMotion ? (
         text
-      ) : (
+      ) : isComplexIndic ? (
+        // Word-by-word reveal for Indic scripts (Hindi, Kannada) to keep aksharas & ligatures unbroken
         <span aria-hidden="true" className="inline">
           {words.map((word, wIdx) => {
-            const wordChars = Array.from(word)
-            const wordMarkup = (
+            const delay = wIdx * Math.max(staggerMs * 2.2, 55)
+            return (
+              <span
+                key={`w-${wIdx}`}
+                className="inline-block whitespace-nowrap"
+              >
+                <span
+                  style={{
+                    transition:
+                      "opacity 450ms cubic-bezier(0.16, 1, 0.3, 1), transform 450ms cubic-bezier(0.16, 1, 0.3, 1)",
+                    transitionDelay: `${delay}ms`,
+                    opacity: isVisible ? 1 : 0.04,
+                  }}
+                  className="inline-block"
+                >
+                  {word}
+                </span>
+                {wIdx < words.length - 1 && (
+                  <span className="inline-block">&nbsp;</span>
+                )}
+              </span>
+            )
+          })}
+        </span>
+      ) : (
+        // Character-by-character reveal for Latin/English scripts
+        <span aria-hidden="true" className="inline">
+          {words.map((word, wIdx) => {
+            const wordChars = getGraphemes(word)
+            return (
               <span
                 key={`w-${wIdx}`}
                 className="inline-block whitespace-nowrap"
@@ -105,7 +167,6 @@ export default function CharacterReveal({
                 )}
               </span>
             )
-            return wordMarkup
           })}
         </span>
       )}
