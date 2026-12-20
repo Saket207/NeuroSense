@@ -26,7 +26,7 @@ Built by **Team BioByte** for the **BioForge Hackathon**
 
 ## Watch the demo
 
-<a href="https://cdn.jsdelivr.net/gh/Saket207/NeuroSense@main/docs/demo.mp4">
+<a href="https://cdn.jsdelivr.net/gh/Saket207/NeuroSense@a56f963488fab4553b263157abf0a4bac6a5ef6a/docs/demo.mp4">
   <img src="docs/screenshots/demo-poster.jpg" alt="Play the NeuroSense demo video" width="100%">
 </a>
 
