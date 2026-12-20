@@ -162,3 +162,6 @@ android/gradle/wrapper/gradle-wrapper.jar -filter -diff -merge
 # is why the logo rendered as a broken-image icon in production. `!` unsets the
 # LFS attributes inherited from the *.png / *.jpeg rules above.
 public/**                !filter !diff !merge
+
+# The README plays this video through a CDN, so keep it as a normal file, not LFS
+docs/demo.mp4 -filter -diff -merge -text
