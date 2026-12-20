@@ -1,323 +1,462 @@
+<div align="center">
+
+<img src="public/logo.jpeg" alt="NeuroSense logo" width="110">
+
 # NeuroSense (न्यूरोसेंस)
 
-[![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![React](https://img.shields.io/badge/React-19.x-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![PennyLane](https://img.shields.io/badge/PennyLane-0.38+-ffd43b?style=flat&logo=python&logoColor=blue)](https://pennylane.ai/)
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev/)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+**Spot memory changes early and kindly, in your own language.**
 
-> **NeuroSense** is an AI-powered neurological health monitoring and seizure detection platform. By combining multi-modal acoustic, speech, motor-stability biomarkers, and an 8-qubit Variational Quantum Circuit (VQC) hybrid neural network, NeuroSense provides accessible, non-invasive early neurological risk assessment for patients and clinical insights for healthcare professionals.
+A voice-first memory screening app for older people in India.<br>
+The elder only talks. No reading, no writing, no maths questions.
 
----
+Built by **Team BioByte** for the **BioForge Hackathon**
 
-## 📑 Table of Contents
+![React 19](https://img.shields.io/badge/React-19-200110?logo=react)
+![Vite 8](https://img.shields.io/badge/Vite-8-200110?logo=vite)
+![FastAPI](https://img.shields.io/badge/FastAPI-Python-200110?logo=fastapi)
+![PyTorch](https://img.shields.io/badge/PyTorch-model-200110?logo=pytorch)
+![PennyLane](https://img.shields.io/badge/PennyLane-8_qubits-200110)
+![Supabase](https://img.shields.io/badge/Supabase-database-200110?logo=supabase)
+![Android](https://img.shields.io/badge/Android-Capacitor-200110?logo=android)
 
-- [Overview & Clinical Focus](#overview--clinical-focus)
-- [Key Features](#key-features)
-- [🎭 Demo Studio (Hackathon & Evaluation Harness)](#-demo-studio-hackathon--evaluation-harness)
-- [System Architecture](#system-architecture)
-- [Quantum-Classical Hybrid Model](#quantum-classical-hybrid-model)
-- [Repository Structure](#repository-structure)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Frontend Setup (Web & Desktop)](#frontend-setup-web--desktop)
-  - [Backend Setup (FastAPI & Quantum Engine)](#backend-setup-fastapi--quantum-engine)
-  - [Mobile App (Flutter)](#mobile-app-flutter)
-  - [Android APK (Capacitor)](#android-apk-capacitor)
-- [API Reference](#api-reference)
-- [Testing & Verification](#testing--verification)
-- [Deployment](#deployment)
-- [Clinical & Regulatory Disclaimer](#clinical--regulatory-disclaimer)
+</div>
 
----
+> [!IMPORTANT]
+> NeuroSense is a student prototype. It is a **screening aid, not a diagnosis**, and it has not been tested in a clinic. Always ask a doctor.
 
-## 🧠 Overview & Clinical Focus
+## Watch the demo
 
-Neurological disorders, including epilepsy, seizure events, and neurodegenerative conditions, often present subtle pre-ictal and sub-clinical manifestations in motor-speech stability, prosodic modulation, phonation jitter, and cognitive response latency long before acute episodes occur.
+<a href="https://cdn.jsdelivr.net/gh/Saket207/NeuroSense@main/docs/demo.mp4">
+  <img src="docs/screenshots/demo-poster.jpg" alt="Play the NeuroSense demo video" width="100%">
+</a>
 
-**NeuroSense** provides:
-- **Patient-Centric Screening:** Engaging, non-intimidating vocal tasks and daily neurological check-ins designed for elderly individuals and patients at risk.
-- **Multilingual Support:** Native user interfaces and acoustic normalization across 8+ languages (English, Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada).
-- **Offline-First Resilience:** Client-side IndexedDB caching (`idb`), automated background sync queue, and local-first evaluation.
-- **Doctor Clinical Hub:** Separate clinician portal for longitudinal tracking, motor-stability radar charts, clinical notes, and downloadable medical-grade PDF screening reports.
+<p align="center"><b>Click the picture to play.</b> 4 minutes, with voice and captions. You can also <a href="docs/demo.mp4">open the file on GitHub</a>.</p>
 
----
+## Contents
 
-## ✨ Key Features
+[The problem](#the-problem) ·
+[What it does](#what-it-does) ·
+[Screenshots](#screenshots) ·
+[How it works](#how-it-works) ·
+[The two checks](#the-two-checks) ·
+[Model results](#model-results) ·
+[What is real and what is demo](#what-is-real-and-what-is-demo) ·
+[Run it](#run-it-on-your-computer) ·
+[Demo Studio](#demo-studio) ·
+[API](#api) ·
+[Folders](#folders) ·
+[Tests](#tests) ·
+[Deploy](#deploy) ·
+[Privacy](#privacy-and-safety) ·
+[Next steps](#next-steps)
 
-1. **Acoustic & Motor Biomarker Pipeline:**
-   - Evaluates 22 clinical acoustic/speech features including fundamental frequency variation ($F_0$), jitter, shimmer, HNR, pause ratios, and phonetic articulation stability.
-2. **Quantum-Classical Machine Learning:**
-   - PyTorch classical encoder coupled with an 8-qubit PennyLane Variational Quantum Circuit (VQC) with `AngleEmbedding` and `BasicEntanglerLayers`.
-   - Monte Carlo Dropout (30 stochastic forward passes) for uncertainty estimation and confidence calibration.
-3. **Dual-Transport Screening Architecture:**
-   - Asynchronous queue-based job processing (`POST /api/screenings`) to eliminate HTTP gateway timeouts on low-power devices.
-   - Live stage tracking via Supabase Realtime WebSocket subscriptions with automated fallback to HTTP polling.
-4. **Cognitive & Motor Engagement Activities:**
-   - Interactive games for cognitive agility: Logic Puzzles, Memory Treasure, Selective Attention, and Speed Visualisation.
-5. **Strict Patient vs. Doctor View Separation:**
-   - Patient phone view is dedicated strictly to wellness routines, daily check-ins, and vocal exercises.
-   - Doctor Clinical Dashboard is accessible exclusively through the clinician workstation interface.
+## The problem
 
----
+Many memory tests ask an older person to subtract numbers, read a page or copy a drawing. Someone who had little schooling can do badly on these tests even when their memory is fine. The test also feels like an exam, and that makes people nervous.
 
-## 🎭 Demo Studio (Hackathon & Evaluation Harness)
+NeuroSense asks different things:
 
-NeuroSense includes a dedicated, zero-mock **Demo Studio** for rapid hackathon judging, clinical presentations, and verification.
+| Usual test | NeuroSense |
+|---|---|
+| "Take 7 away from 100, and keep going" | "What is the name of your daughter?" |
+| Needs reading and writing | The question is spoken, and the answer is spoken |
+| Same questions for everyone | Questions come from the person's own life, checked by the family |
+| One score, no reason given | A score with the reasons, the doubts and a summary for the doctor |
 
-### Launching Demo Mode
-Open the application with the `?demo=1` query parameter or set `VITE_DEMO_MODE=true`:
-```
-http://localhost:8443/?demo=1
-```
+## What it does
 
-### Key Capabilities
-- **6 Realistic Fictional Personas:** Diverse demographics, regional languages (Kannada, Hindi, English), varying education levels (3 to 15 years), and cognitive trajectories (`lakshmi`, `ramesh`, `savitri`, `abdul`, `kamala`, `narayan`).
-- **Live Animated Autofill:** Visual step-by-step form completion into the Family Setup Wizard with human-like typing cadence, field highlighting, and adjustable speeds (`Natural`, `Fast`, `Instant`).
-- **Answer Source Selection:** In the voice session screen, choose between:
-  - `Demo Audio (Default)`: Streams realistic regional voice audio into Faster-Whisper and acoustic feature extractors.
-  - `Upload Audio`: Allows testing arbitrary external `.wav` / `.mp3` files.
-  - `Microphone`: Standard browser microphone recording.
-- **Pipeline Inspector:** Streaming diagnostic panel exposing live intermediate states:
-  - Raw Audio & SNR (dB)
-  - Faster-Whisper Multilingual ASR
-  - 5-Layer Life Memory Match Engine Decision (Exact, Alias, Numeric, Fuzzy, Semantic)
-  - Multi-stage retrieval credit (Free $\rightarrow$ Cued $\rightarrow$ Recognition)
-  - Acoustic Biometrics (Jitter, Shimmer, Pitch Variance, Spectral Centroid)
-  - Mathematical CSI Scoring formula with real numbers and SHA-256 configuration hash.
-- **What-If Counterfactual Lab:** Test how changing safety hazards, SNR noise, or schooling years alters outcomes in real time, run automated determinism checks, and export JSON run traces.
-- **Audio Overrides:** Place custom recordings in `demo/audio_override/<scenario_id>/<fact_id>_<stage>.wav` to override synthetic audio.
+**For the elder**
 
----
+- **Voice check:** describe one picture aloud. The app looks at how the person speaks.
+- **Family Life Memory Check:** answer spoken questions about your own life, with gentle hints.
+- **Daily check-in:** about one minute a day. It compares you with your own earlier days, never with other people.
+- **Four short games:** Logic Puzzle, Memory Treasure, Selective Attention and Speed Visualisation.
+- **Story Mode:** childhood, music and daily routine memories, told as small chapters.
 
-## 🏛 System Architecture
+**For the family**
+
+- A caretaker sign-in with a 4-digit PIN, separate from the elder's calm screen.
+- A five-step setup where the family adds life facts and answers questions about daily life.
+- Medicines, appointments and several family members on one phone.
+- A WhatsApp button that opens a ready-made message with the login details.
+
+**For the doctor**
+
+- A Doctor View, opened with the family PIN, so the elder does not see medical words by accident.
+- A patient list, past results, charts, notes and a report that can be printed.
+
+**For places with weak internet**
+
+- Results are saved on the device first (IndexedDB) and sent to the cloud when the network is back. The voice analysis itself needs the backend.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/app-home.jpg" width="250" alt="Home screen with the wellness index"><br><b>Home</b><br>Both checks in one place</td>
+    <td align="center"><img src="docs/screenshots/app-voice.jpg" width="250" alt="Voice check with the picture to describe"><br><b>Voice check</b><br>Describe the picture aloud</td>
+    <td align="center"><img src="docs/screenshots/app-report.jpg" width="250" alt="Detailed clinical report"><br><b>Report</b><br>The score with its reasons</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/app-progress.jpg" width="250" alt="Progress charts"><br><b>Progress</b><br>Three views (sample numbers)</td>
+    <td align="center"><img src="docs/screenshots/app-game.jpg" width="250" alt="Speed Visualisation game"><br><b>Games</b><br>Every tap is timed</td>
+    <td align="center"><img src="docs/screenshots/app-doctor.jpg" width="250" alt="Doctor patient list"><br><b>Doctor View</b><br>Opened with the family PIN</td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/life-memory-question.jpg" width="49%" alt="A question in the Life Memory Check">
+  <img src="docs/screenshots/website.jpg" width="49%" alt="The NeuroSense website">
+</p>
+
+All names and results in these pictures are made-up demo data.
+
+## How it works
 
 ```mermaid
 flowchart TD
-    subgraph Clients["Clients"]
-        A[React 19 Web App\nTailwind v4]
-        B[Capacitor Mobile Wrapper\nAndroid]
-        C[Flutter Native Mobile App]
+    A["Web app<br>React 19 + Vite"] --> D
+    B["Android app<br>Capacitor"] --> D
+    A --- L[("On the device<br>IndexedDB")]
+    D["FastAPI backend"] --> V & M
+    subgraph V["Voice check"]
+        direction TB
+        V1["Faster-Whisper<br>speech to text"] --> V2["22 voice and<br>language values"]
+        V2 --> V3["Hybrid model<br>PyTorch + 8 qubits"]
+        V3 --> V4["Run 30 times<br>to measure doubt"]
     end
-
-    subgraph Gateway["API Gateway / CDN"]
-        D[Vercel Edge / Reverse Proxy]
+    subgraph M["Life Memory Check"]
+        direction TB
+        M1["Match the answer<br>with the family's fact"] --> M2["Full or part marks<br>depending on hints"]
+        M2 --> M3["Mix with family report,<br>naming and speech"]
     end
-
-    subgraph Backend["FastAPI Backend (Render)"]
-        E[FastAPI Application]
-        F[PyAV Audio Ingestion & Normalizer]
-        G[Faster-Whisper ASR Engine]
-        H[22-Biomarker Speech Extractor\nlibrosa / Parselmouth / spaCy]
-        I[PennyLane 8-Qubit VQC\nQuantum-Classical Hybrid]
-        J[Explainability Engine\nGradient Attribution]
-    end
-
-    subgraph Persistence["Storage & Database"]
-        K[(Supabase PostgreSQL)]
-        L[Supabase Storage\nneurosense-recordings]
-        M[(Client IndexedDB\nOffline Cache)]
-    end
-
-    Clients --> D
-    D --> E
-    Clients --> M
-    E --> F --> G --> H --> I --> J
-    E --> K
-    E --> L
+    V --> R["Report for the family and doctor"]
+    M --> R
+    R --> S[("Supabase<br>database and files")]
 ```
 
----
+A voice check runs as a background job, so a slow phone does not time out:
 
-## ⚛ Quantum-Classical Hybrid Model
+1. The app sends the recording to `POST /api/screenings` and gets a job id at once.
+2. The backend changes the speech to text, works out the values and runs the model.
+3. The app follows the progress with Supabase Realtime. If that is not set up, it asks `GET /api/screenings/{id}` instead.
 
-The machine learning engine leverages an 8-qubit Parameterized Quantum Circuit (PQC) integrated seamlessly into a classical PyTorch neural network:
+**Tech used**
 
-- **Input Dimension:** 22 extracted speech and motor biomarkers.
-- **Classical Encoder:** Dense linear layer reducing 22 biomarkers to an 8-dimensional latent vector ($22 \to 16 \to 8$).
-- **Quantum Circuit (PennyLane):**
-  - **Qubits:** 8 quantum wires.
-  - **State Encoding:** `AngleEmbedding` with Y-axis rotation.
-  - **Entanglement:** `BasicEntanglerLayers` (3 layers $\times$ 8 qubits, weight tensor shape $(3, 8)$).
-  - **Measurement:** Expectation values $\langle Z_i \rangle$ across all 8 qubits.
-- **Classical Decoder:** Dense output layer with residual skip-connection predicting neurological risk probability.
-- **Uncertainty Quantification:** 30 Monte Carlo Dropout passes compute mean probability and epistemic uncertainty ($\sigma$). Predictions with high uncertainty are flagged for manual clinical evaluation.
+| Part | Tools |
+|---|---|
+| Web app | React 19, TypeScript, Vite 8, Tailwind CSS 4, Framer Motion, Three.js, Recharts |
+| Backend | FastAPI, Uvicorn, PyAV, NumPy, SciPy |
+| Speech and language | Faster-Whisper, spaCy |
+| Model | PyTorch, PennyLane, scikit-learn |
+| Data | Supabase (Postgres, Storage, Realtime), IndexedDB |
+| Phone | Capacitor for Android, plus a separate Flutter app in `mobile/` |
+| Hosting | Vercel config for the web app, Docker for Render |
 
----
+## The two checks
 
-## 📂 Repository Structure
+### 1. Voice check
 
-```
-NeuroSense/
-├── android/                 # Capacitor Android native project (wraps web dist/)
-├── backend/                 # FastAPI backend & Quantum ML engine
-│   ├── database/            # Supabase SQL schemas and migrations
-│   ├── models/              # Checkpoint weights, scalers, and feature metadata
-│   ├── main.py              # FastAPI application endpoints
-│   ├── model_loader.py      # Quantum-Classical Hybrid network loader
-│   ├── screening_engine.py  # ASR and screening orchestration
-│   ├── screening_jobs.py    # Background worker and async job queue
-│   ├── speech_features.py   # 22 clinical acoustic feature extraction
-│   └── explainability.py    # Quantum gradient attribution engine
-├── mobile/                  # Native Flutter cross-platform mobile application
-│   ├── lib/                 # Flutter source (screens, services, models)
-│   └── test/                # Flutter unit and widget test suite
-├── src/                     # React 19 web application
-│   ├── components/          # Reusable UI, modals, and cognitive game components
-│   ├── services/            # IndexedDB, Supabase, audio recording & API clients
-│   ├── types/               # TypeScript definitions
-│   └── App.tsx              # Main application shell and clinical dashboard
-├── package.json             # Root web project configuration (pnpm)
-├── vite.config.ts           # Vite + Tailwind v4 configuration
-└── README.md                # Project documentation
-```
+The elder describes the "Cookie Theft" picture, a scene often used in speech tests. The app first checks that the room is quiet.
 
----
+From the recording, the backend builds **22 values**:
 
-## 🚀 Getting Started
-
-### Prerequisites
-
-- **Node.js**: v18.0.0 or higher
-- **pnpm**: v9.0.0 or higher (`npm install -g pnpm`)
-- **Python**: 3.10 or 3.11
-- **Flutter**: 3.3.0+ (optional, for native mobile client)
-
-### Frontend Setup (Web & Desktop)
-
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-2. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
-   The application runs at `http://localhost:8443`.
-
-3. **Build for production:**
-   ```bash
-   npm run build
-   ```
-
-### Backend Setup (FastAPI & Quantum Engine)
-
-1. **Create and activate a virtual environment:**
-   ```bash
-   cd backend
-   python -m venv .venv
-   # Windows:
-   .venv\Scripts\activate
-   # macOS/Linux:
-   source .venv/bin/activate
-   ```
-
-2. **Install Python dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Configure Environment Variables:**
-   Create a `.env` file in `backend/` (or copy from `.env.example`):
-   ```env
-   NEUROSENSE_WHISPER_MODEL=tiny
-   NEUROSENSE_JOB_WORKERS=1
-   SUPABASE_URL=https://your-project.supabase.co
-   SUPABASE_ANON_KEY=your-anon-key
-   SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-   ```
-
-4. **Run the FastAPI server:**
-   ```bash
-   python main.py
-   ```
-   The backend will start at `http://127.0.0.1:8001`. Interactive OpenAPI documentation is accessible at `http://127.0.0.1:8001/docs`.
-
-### Mobile App (Flutter)
-
-```bash
-cd mobile
-flutter pub get
-flutter run
-```
-
-### Android APK (Capacitor)
-
-The repository includes a Capacitor wrapper configured under application ID `org.neurosense.app`.
-```bash
-npm run build
-npx cap sync android
-npx cap open android
-```
-
----
-
-## 📡 API Reference
-
-| Method | Endpoint | Description |
+| Group | Count | Examples |
 |---|---|---|
-| `GET` | `/api/health` | System health, model architecture, and runtime status |
-| `POST` | `/api/screenings` | Upload audio and initiate asynchronous screening job (`202 Accepted`) |
-| `GET` | `/api/screenings/{id}` | Poll screening progress, biomarker outputs, and quantum risk score |
-| `POST` | `/api/analyze-audio` | Synchronous audio evaluation (for short diagnostic clips and testing) |
-| `GET` | `/api/model/info` | Detailed quantum model architecture, feature weights, and evaluation metrics |
+| Sound | 7 | pitch change, pause length, speaking speed |
+| Grammar | 9 | nouns compared with verbs, number of pronouns |
+| Meaning | 6 | how many things in the picture were mentioned |
 
----
+The model then reads them:
 
-## 🧪 Testing & Verification
-
-### Web & TypeScript Verification
-```bash
-# Typecheck
-npx tsc --noEmit
-
-# Format verification
-npx oxfmt src
-
-# Production build test
-npm run build
+```mermaid
+flowchart LR
+    A["22 values"] --> B["Encoder<br>22 → 16 → 8"] --> C["8-qubit circuit<br>AngleEmbedding (Y)<br>3 entangling layers"] --> D["Decoder"] --> E["Probability<br>+ doubt"]
 ```
 
-### Backend Test Scripts
+The quantum part runs on a **simulator** (PennyLane on a normal computer), not on a real quantum machine.
+
+The app has rules that stop it from sounding too sure:
+
+- Fewer than 15 words or 10 seconds of speech: no score, only "please speak more".
+- The model runs 30 times with dropout, and the spread is shown as the doubt.
+- Values far outside the training data are held at the edge (±3σ) and listed in the report.
+- If there is no reference data for a language, the risk level is **not shown**. Today only English has a reference, and it is a first version.
+
+### 2. Family Life Memory Check
+
+The family adds facts such as a hometown, children's names or a recent trip. The app then asks about them aloud.
+
+| How the elder remembers | Marks |
+|---|---|
+| Without help | 1.00 (0.60 if partly right) |
+| After a family hint | 0.50 |
+| By choosing from a list | 0.25 |
+| Not remembered | 0.00 |
+
+The matching accepts other spellings, sound-alike names and small number mistakes (for example, a year that is off by two). Questions on **recent events count 1.5 times**, because new memories often fade before old ones.
+
+These parts make the **Cognitive Stability Index (CSI)**, from 0 to 100:
+
+| Part | Weight |
+|---|---|
+| Life memory | 40% |
+| What the family sees every day | 30% |
+| Naming pictures | 20% |
+| Speech sounds | 10% |
+
+| CSI | Meaning |
+|---|---|
+| 75 and above | No concerning signs found in this screening |
+| 55 to 74 | Signs worth a clinical check |
+| Below 55 | Clear signs needing clinical evaluation |
+
+Three more rules:
+
+- For people with under 5 years of schooling, the limits move down to 70 and 50.
+- If the family reports a danger, such as a gas stove left on, the result is never green.
+- If the confidence is below 50%, the answer is "inconclusive, please test again".
+
+These are the backend's rules. The app looks for the backend at `localhost:8001`. If no answer comes back in time, the app uses a **simpler match and a simpler score**, so the test can still be finished offline.
+
+We chose these weights and limits ourselves. Doctors have not approved them yet. They are all in [`backend/scoring_config.json`](backend/scoring_config.json).
+
+## Model results
+
+We trained the voice model on 156 recordings. Three speech-to-text tools wrote out each one, which gives 468 rows. Half are people with Alzheimer's and half are not.
+
+There are two ways to test it, and they give different numbers:
+
+| Test | Accuracy | ROC-AUC | Can you trust it? |
+|---|---|---|---|
+| Random split, 94 rows | 88.3% | 0.943 | Too hopeful. The same recording can be in both training and test |
+| **Split by person, 5 runs** | **79.6%** | **0.876** | **Yes. The model never saw the test people** |
+
+**So the fair number is about 80%.** We also compared it with common models on the same fair test:
+
+| Model | Accuracy | ROC-AUC |
+|---|---|---|
+| **Quantum hybrid (ours)** | 79.6% | 0.876 |
+| Logistic Regression | 80.4% | 0.871 |
+| SVM | 80.0% | 0.880 |
+| Random Forest | 79.6% | 0.887 |
+| XGBoost | 79.4% | 0.873 |
+
+All five are about equal. On this small data set, the quantum layer does not beat the normal models. We built it to learn and to test the idea.
+
+**Known limits**
+
+- The training speech was **Chinese**. We correct for English, but the live app has not been tested on a labelled group of Indian speakers.
+- The training data came with ready-made values. Our code works out the same 22 values in its own way, so they may not match exactly.
+- 6 of the 22 values cannot be read from live audio yet. They stay at the middle value and are left out of the explanation.
+
+Full details: [model audit](docs/MODEL_PROVENANCE_AUDIT.md) · [all test numbers](docs/benchmark_results.json) · [training notebook](final.ipynb)
+
+## What is real and what is demo
+
+| Part | Status |
+|---|---|
+| Speech to text, 22 values, model result | Real, worked out from the recording |
+| Life memory matching and CSI score | Real, worked out from the answers (a simpler version when the backend is off) |
+| Daily check-in, games, saving on the device | Real |
+| Patients in Doctor View | Made-up sample cases |
+| Numbers and charts in the Progress tab | Fixed sample numbers. Connecting them to real results is a next step |
+| ABHA health card and QR code | Sample only. It is not connected to the government ABHA system |
+| WhatsApp | Opens WhatsApp with a ready message. The user presses send |
+| People in website photos | AI-generated ([image credits](docs/IMAGE_CREDITS.md)) |
+
+**Languages:** website, questions and voice prompts are written for **English, Hindi and Kannada**. Tamil, Telugu, Malayalam, Bengali and Marathi are listed in the code but are not fully translated.
+
+## Run it on your computer
+
+You need **Node.js 22**, **pnpm 10** and **Python 3.11**.
+
+### 1. Get the code
+
 ```bash
-python backend/test_model_loader.py
-python backend/test_screening_engine.py
-python backend/test_api_analyze.py
+git clone https://github.com/Saket207/NeuroSense.git
+cd NeuroSense
 ```
 
-### Flutter Test Suite
+### 2. Start the website
+
 ```bash
-cd mobile
-flutter test
+npm install -g pnpm@10
+pnpm install
+pnpm dev
 ```
 
+Open **http://localhost:8443**. The website, the games and a simple Life Memory Check work without the backend. The voice check needs it.
+
+### 3. Start the backend
+
+Open a second terminal:
+
+```bash
+cd backend
+python -m venv .venv
+
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # macOS or Linux
+
+pip install -r requirements.txt
+python main.py
+```
+
+The backend runs on **http://localhost:8001**. See every endpoint at http://localhost:8001/docs. The first start is slow because it downloads the speech model.
+
+### 4. Add Supabase (optional)
+
+Without Supabase, the app keeps its data on your device. To use the cloud:
+
+1. Make a free project at [supabase.com](https://supabase.com).
+2. Read the [privacy note](#privacy-and-safety) first, then run [`backend/database/supabase_schema.sql`](backend/database/supabase_schema.sql) in the SQL editor.
+3. Copy `.env.example` to `.env`, and `backend/.env.example` to `backend/.env`, and fill in your keys.
+
+| File | Setting | Use |
+|---|---|---|
+| `.env` | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Public values for the web app |
+| `.env` | `VITE_API_BASE_URL` | Backend address, if it is not on your computer |
+| `backend/.env` | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Your project |
+| `backend/.env` | `SUPABASE_SERVICE_ROLE_KEY` | **Secret.** Never put it in a `VITE_` setting |
+| `backend/.env` | `NEUROSENSE_WHISPER_MODEL` | `tiny` is light, `base` is more accurate |
+| `backend/.env` | `ALLOWED_ORIGINS` | Websites that may call the backend |
+
+### 5. Make the Android app (optional)
+
+```bash
+pnpm build
+pnpm exec cap sync android
+pnpm exec cap open android
+```
+
+This opens Android Studio. GitHub can also build the APK: go to **Actions → Build & Release Android APK → Run workflow**.
+
+## Demo Studio
+
+Open **http://localhost:8443/?demo=1** to try everything with made-up people.
+
+- **9 people** in three languages: Savitri, David and Eleanor (English), Ramesh, Abdul and Kavita (Hindi), Lakshmi, Kamala and Narayan (Kannada).
+- **Autofill Everything** completes the five-step family setup.
+- **Three ways to answer:** demo audio, your own file or the microphone.
+- **Pipeline Inspector** shows each step: the text, the match, the marks and the final sum.
+- **What-If panel** shows how noise, schooling or a safety problem changes the result.
+
+The demo only fills in the answers. The normal code works out the scores.
+
+## API
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/api/health` | Is the backend running? |
+| `POST` | `/api/screenings` | Send a recording and start a voice check |
+| `GET` | `/api/screenings/{recording_id}` | Progress and result |
+| `POST` | `/api/analyze-audio` | Same check, but waits for the answer |
+| `POST` | `/api/match-life-memory` | Compare one answer with a family fact |
+| `POST` | `/api/compute-life-memory-score` | Life memory score |
+| `POST` | `/api/compute-informant-score` | Family report score |
+| `POST` | `/api/score-screening` | Final CSI score |
+| `GET` | `/api/languages` | Languages and voice prompts |
+| `GET` | `/api/model-info` | Model details |
+| `GET` | `/api/scoring-config-hash` | Fingerprint of the scoring rules |
+
+The sign-in and patient endpoints are in [`backend/main.py`](backend/main.py).
+
+## Folders
+
+```text
+NeuroSense/
+├── src/                      Web app
+│   ├── homepage/             Public website
+│   ├── components/
+│   │   ├── alois/            Phone screens: home, progress, profile, medicines
+│   │   ├── lifeMemory/       Life Memory Check
+│   │   ├── familySetup/      Five-step family setup
+│   │   ├── cognitiveGames/   Four games
+│   │   └── doctor/           Doctor View
+│   ├── demo/                 Demo Studio
+│   └── services/             Storage, recording, languages, API calls
+├── backend/
+│   ├── main.py               API
+│   ├── screening_engine.py   Voice check from start to end
+│   ├── life_memory_matcher.py   Answer matching
+│   ├── unified_scorer.py     CSI score
+│   ├── explainability.py     Why the model gave this result
+│   ├── language_calibration.py  Correction for each language
+│   ├── models/               Trained model and its test results
+│   ├── database/             Supabase SQL
+│   └── tests/
+├── android/                  Android app (Capacitor)
+├── mobile/                   Separate Flutter app (older version)
+├── demo/                     Demo people and their audio
+├── docs/                     Audit, design notes, screenshots, video
+└── final.ipynb               Training notebook
+```
+
+## Tests
+
+```bash
+npx tsc --noEmit        # check types
+pnpm build              # build the website
+
+# from the main folder, with the backend environment active
+python backend/tests/test_life_memory_matcher.py
+python backend/tests/test_unified_scorer.py
+python backend/tests/test_demo_isolation.py
+```
+
+| Test | What it checks |
+|---|---|
+| Life memory matcher | More than 140 answers in English, Hindi and Kannada |
+| Unified scorer | Weights, safety rule, schooling rule, low confidence, disclaimer |
+| Demo isolation | The scoring code knows nothing about the demo people |
+
+More scripts for the model, the voice values and the job queue are in `backend/test_*.py`.
+
+## Deploy
+
+- **Website:** import the repository in Vercel. [`vercel.json`](vercel.json) sends `/api/*` to the backend, so change the backend address there to your own.
+- **Backend:** make a Docker web service on Render with [`backend/Dockerfile`](backend/Dockerfile). Use `/api/health` as the health check. See the [backend guide](backend/README.md).
+- **Database:** Supabase, with the SQL file from the setup above.
+
+## Privacy and safety
+
+Voice recordings are personal health data, so please read this before you use real people's voices.
+
+> [!WARNING]
+> The SQL file now makes the `neurosense-recordings` storage **public**, which is fine only for demo audio. Before you store any real recording, make it private in Supabase (**Storage → neurosense-recordings → Edit bucket**) and delete the policy "Public Access NeuroSense Recordings".
+
+- Patient tables use Row Level Security, so a signed-in user reads only their own rows.
+- The Supabase service key stays on the backend.
+- The WhatsApp message contains login details. Send it only to the person it is for.
+- The family PIN keeps medical words away from the elder. It is not strong security.
+
+## Next steps
+
+- [ ] Make voice recordings private, with short-lived links
+- [ ] Use the same backend address everywhere, so the hosted Life Memory Check gets the full scoring
+- [ ] Collect labelled recordings from Indian speakers, with consent
+- [ ] Add reference data for Hindi and Kannada
+- [ ] Read all 22 values from live audio
+- [ ] Fill the Progress tab from saved results
+- [ ] Ask doctors to review the weights and limits
+- [ ] Finish the other five languages
+
+## More to read
+
+- [Project guide](NEUROSENSE_PROJECT_GUIDE.md)
+- [Technical reference](NEUROSENSE_FEATURE_TECHNICAL_REFERENCE.md)
+- [Model audit](docs/MODEL_PROVENANCE_AUDIT.md)
+- [Demo checks](docs/DEMO_VERIFICATION.md)
+
+Some older documents describe earlier plans. If they differ from this page, trust this page and the code.
+
+## Team
+
+**Team BioByte**, BioForge Hackathon
+
+Maintained by **Saket Kumar** ([@Saket207](https://github.com/Saket207)). Found a problem? Please [open an issue](https://github.com/Saket207/NeuroSense/issues).
+
 ---
 
-## 🌐 Deployment
-
-- **Web Client:** Hosted on **Vercel** with automatic rewrite proxying `/api/*` to the backend.
-- **Backend API:** Containerized Docker deployment on **Render** (CPU-optimized, low-memory footprint using `int8` quantization for Whisper).
-- **Database & Storage:** Managed **Supabase** instance storing records in `recordings` and encrypted audio files in `neurosense-recordings`.
-
----
-
-## 👨‍💻 Author & Maintainer
-
-**Saket Kumar** ([@Saket207](https://github.com/Saket207))
-- **GitHub:** [https://github.com/Saket207](https://github.com/Saket207)
-- **Repository:** [https://github.com/Saket207/NeuroSense](https://github.com/Saket207/NeuroSense)
-- **Contact:** saketk207@gmail.com
-
----
-
-## ⚖ Clinical & Regulatory Disclaimer
-
-> **Important Medical Notice:**
-> NeuroSense is an experimental AI-assisted neurological screening and research tool designed to identify speech and motor-stability biomarker variations.
->
-> **NeuroSense is NOT a diagnostic medical device** and is not certified to diagnose, treat, cure, or prevent any neurological disease, including epilepsy or Alzheimer's.
->
-> Screening scores represent statistical risk probabilities calculated by machine learning models and must **always** be reviewed by a certified neurologist or healthcare professional alongside comprehensive clinical assessments, neurological examinations, and EEG studies.
+<p align="center"><sub>NeuroSense is a screening aid made for learning and research. It is not a medical device and does not diagnose any disease. Tiredness, hearing loss, low mood and medicines can change the result. Please talk to a doctor.</sub></p>
