@@ -269,11 +269,12 @@ Full details: [model audit](docs/MODEL_PROVENANCE_AUDIT.md) · [all test numbers
 
 ## Run it on your computer
 
-You need **Node.js 22**, **pnpm 10** and **Python 3.11**.
+You need **Node.js 22**, **pnpm 10**, **Python 3.11** and [**Git LFS**](https://git-lfs.com) (the trained model is stored with it).
 
 ### 1. Get the code
 
 ```bash
+git lfs install
 git clone https://github.com/Saket207/NeuroSense.git
 cd NeuroSense
 ```
